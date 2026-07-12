@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valuate — AI-Powered Property Appraisal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#080d16;
+    --navy-900:#0b1420;
+    --navy-800:#121d2f;
+    --navy-700:#1a2740;
+    --gold:#c9a24a;
+    --gold-bright:#e6c878;
+    --ivory:#f4efe3;
+    --slate:#93a0b8;
+    --line:rgba(201,162,74,0.18);
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--navy-950);
+    color:var(--ivory);
+    font-family:'Manrope',sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold);color:var(--navy-950);}
+
+  .noise{
+    position:fixed; inset:0; pointer-events:none; opacity:.035; z-index:1;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  header.hero{
+    position:relative;
+    min-height:92vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:6vh 8vw 8vh;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 900px 500px at 20% -10%, rgba(201,162,74,0.08), transparent 60%),
+      linear-gradient(180deg, var(--navy-950), var(--navy-900) 60%, var(--navy-950));
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.35em;
+    font-size:.7rem;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:1.6rem;
+    display:flex;
+    align-items:center;
+    gap:.9rem;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--gold);display:inline-block;}
+  h1.display{
+    font-family:'Fraunces',serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:clamp(2.4rem, 6vw, 4.6rem);
+    line-height:1.15;
+    margin:0 0 1.4rem;
+    max-width:16ch;
+    letter-spacing:-.01em;
+  }
+  h1.display em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--gold-bright);
+  }
+  .hero p.sub{
+    font-size:clamp(1rem, 1.6vw, 1.25rem);
+    color:var(--slate);
+    max-width:46ch;
+    margin:0 0 3rem;
+    font-weight:300;
+  }
+  .hero-cta{
+    display:inline-flex;
+    align-items:center;
+    gap:.8rem;
+    color:var(--navy-950);
+    background:linear-gradient(120deg, var(--gold), var(--gold-bright));
+    padding:1rem 2.2rem;
+    font-family:'Manrope',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    text-decoration:none;
+    width:fit-content;
+    border-radius:var(--radius);
+    letter-spacing:.02em;
+    box-shadow:0 12px 40px -12px rgba(201,162,74,0.5);
+    transition:transform .35s ease, box-shadow .35s ease;
+    cursor:pointer;
+    border:none;
+  }
+  .hero-cta:hover{transform:translateY(-2px);box-shadow:0 18px 50px -12px rgba(201,162,74,0.65);}
+
+  .blueprint{
+    position:absolute;
+    right:4vw; top:50%; transform:translateY(-50%);
+    width:min(46vw, 620px);
+    opacity:.9;
+    pointer-events:none;
+  }
+  .blueprint svg{width:100%;height:auto;}
+  .blueprint path, .blueprint line, .blueprint circle{
+    fill:none;
+    stroke:var(--gold);
+    stroke-width:1.1;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    vector-effect:non-scaling-stroke;
+  }
+  .blueprint .fill-soft{fill:rgba(201,162,74,0.05);stroke:none;}
+  .draw{
+    stroke-dasharray:2000;
+    stroke-dashoffset:2000;
+    animation:draw 3.2s cubic-bezier(.65,0,.35,1) forwards;
+  }
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  .blueprint-dim{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;
+    fill:var(--slate);
+    opacity:0;
+    animation:fadein 1s ease forwards;
+    animation-delay:2.6s;
+  }
+  @keyframes fadein{to{opacity:.7;}}
+
+  section{padding:9vh 8vw;position:relative;z-index:2;}
+
+  .section-head{max-width:60ch;margin-bottom:4rem;}
+  .section-head .eyebrow{margin-bottom:1rem;}
+  .section-head h2{
+    font-family:'Fraunces',serif;
+    font-optical-sizing:auto;
+    font-size:clamp(1.7rem,3vw,2.4rem);
+    margin:0 0 .8rem;
+    font-weight:600;
+  }
+  .section-head p{color:var(--slate);font-weight:300;margin:0;}
+
+  .panel-wrap{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:0;
+    background:var(--navy-900);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  @media (max-width:900px){.panel-wrap{grid-template-columns:1fr;}}
+
+  .form-side{padding:3.2rem;border-right:1px solid var(--line);}
+  @media (max-width:900px){.form-side{border-right:none;border-bottom:1px solid var(--line);}}
+
+  .field{margin-bottom:1.9rem;}
+  .field label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:.88rem;color:var(--slate);margin-bottom:.6rem;
+  }
+  .field label .val{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--gold-bright);
+    font-size:.85rem;
+  }
+  input[type="range"]{
+    -webkit-appearance:none;width:100%;height:2px;
+    background:var(--navy-700);outline:none;border-radius:2px;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--gold-bright);cursor:pointer;
+    box-shadow:0 0 0 4px rgba(201,162,74,0.15);
+    transition:box-shadow .2s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover{box-shadow:0 0 0 7px rgba(201,162,74,0.22);}
+  input[type="range"]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;background:var(--gold-bright);border:none;cursor:pointer;
+  }
+
+  details.advanced{
+    margin-top:1.4rem;border-top:1px solid var(--line);padding-top:1.4rem;
+  }
+  details.advanced summary{
+    cursor:pointer;color:var(--gold);font-size:.85rem;font-weight:700;
+    list-style:none;display:flex;align-items:center;gap:.5rem;
+  }
+  details.advanced summary::-webkit-details-marker{display:none;}
+  details.advanced summary::before{content:"+";font-family:'IBM Plex Mono',monospace;transition:transform .25s;}
+  details.advanced[open] summary::before{content:"–";}
+  details.advanced .adv-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem;margin-top:1.4rem;
+  }
+  @media (max-width:520px){details.advanced .adv-grid{grid-template-columns:1fr;}}
+  .adv-item label{font-size:.78rem;color:var(--slate);display:block;margin-bottom:.4rem;}
+  .adv-item input[type="number"]{
+    width:100%;background:var(--navy-800);border:1px solid var(--line);
+    color:var(--ivory);padding:.5rem .7rem;font-family:'IBM Plex Mono',monospace;
+    font-size:.82rem;border-radius:var(--radius);
+  }
+  .adv-item.checkbox{display:flex;align-items:center;gap:.6rem;}
+  .adv-item.checkbox label{margin:0;}
+
+  .submit-btn{
+    margin-top:2rem;width:100%;
+    background:transparent;border:1px solid var(--gold);color:var(--gold-bright);
+    padding:1rem;font-family:'Manrope',sans-serif;font-weight:700;font-size:1rem;
+    cursor:pointer;border-radius:var(--radius);
+    transition:background .3s ease, color .3s ease;
+  }
+  .submit-btn:hover{background:var(--gold);color:var(--navy-950);}
+
+  .result-side{
+    padding:3.2rem;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;
+    background:
+      radial-gradient(ellipse 500px 300px at 50% 0%, rgba(201,162,74,.09), transparent 70%);
+    position:relative;
+  }
+  .result-idle{color:var(--slate);font-size:.95rem;max-width:26ch;}
+  .result-idle svg{width:56px;height:56px;margin-bottom:1.4rem;opacity:.5;}
+
+  .result-live{display:none;width:100%;}
+  .result-live.show{display:block;animation:reveal .6s ease forwards;}
+  @keyframes reveal{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .result-label{
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.25em;text-transform:uppercase;
+    font-size:.68rem;color:var(--gold);margin-bottom:1rem;
+  }
+  .result-price{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:clamp(2.2rem,4vw,3.2rem);
+    color:var(--gold-bright);
+    font-weight:600;
+    direction:ltr;
+    text-shadow:0 0 40px rgba(201,162,74,.25);
+  }
+  .result-price::before{content:"$";font-size:.55em;vertical-align:top;opacity:.7;margin-right:4px;}
+  .result-sub{color:var(--slate);font-size:.85rem;margin-top:.8rem;}
+  .result-divider{width:60px;height:1px;background:var(--gold);margin:1.6rem auto;opacity:.4;}
+  .result-meta{font-size:.78rem;color:var(--slate);}
+  .result-meta b{color:var(--ivory);font-weight:500;}
+
+  .report-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2.6rem 3rem;}
+  @media (max-width:760px){.report-grid{grid-template-columns:1fr;}}
+  .bar-row{margin-bottom:1.6rem;}
+  .bar-row .bar-label{
+    display:flex;justify-content:space-between;font-size:.85rem;color:var(--ivory);margin-bottom:.5rem;
+  }
+  .bar-row .bar-label span:last-child{color:var(--gold-bright);font-family:'IBM Plex Mono',monospace;font-size:.78rem;}
+  .bar-track{height:3px;background:var(--navy-700);border-radius:2px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));width:0;transition:width 1.4s cubic-bezier(.16,1,.3,1);}
+
+  .metrics-card{
+    border:1px solid var(--line);padding:2.4rem;border-radius:var(--radius);
+    display:flex;flex-direction:column;gap:1.6rem;height:fit-content;
+  }
+  .metric{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:1.2rem;}
+  .metric:last-child{border-bottom:none;padding-bottom:0;}
+  .metric .m-label{color:var(--slate);font-size:.85rem;}
+  .metric .m-val{font-family:'IBM Plex Mono',monospace;color:var(--gold-bright);font-size:1.3rem;}
+
+  footer{
+    padding:4rem 8vw;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+  }
+  footer .brand{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--gold-bright);font-style:italic;}
+  footer .fine{color:var(--slate);font-size:.78rem;font-family:'IBM Plex Mono',monospace;}
+
+  @media (prefers-reduced-motion: reduce){
+    .draw{animation:none;stroke-dashoffset:0;}
+    .blueprint-dim{animation:none;opacity:.7;}
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
+  }
+
+  input[type="range"]:focus-visible,
+  .submit-btn:focus-visible,
+  .hero-cta:focus-visible,
+  input[type="number"]:focus-visible{
+    outline:2px solid var(--gold-bright);outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<header class="hero">
+  <div class="blueprint" aria-hidden="true">
+    <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
+      <polygon class="fill-soft" points="60,170 210,70 360,170 360,280 60,280"></polygon>
+      <path class="draw" style="animation-delay:.1s" d="M40,170 L210,60 L380,170"></path>
+      <path class="draw" style="animation-delay:.5s" d="M60,170 L60,280 L360,280 L360,170"></path>
+      <line class="draw" style="animation-delay:.9s" x1="150" y1="280" x2="150" y2="190"></line>
+      <line class="draw" style="animation-delay:.9s" x1="150" y1="190" x2="205" y2="190"></line>
+      <line class="draw" style="animation-delay:.9s" x1="205" y1="190" x2="205" y2="280"></line>
+      <rect class="draw" style="animation-delay:1.3s" x="245" y="205" width="42" height="42"></rect>
+      <line class="draw" style="animation-delay:1.3s" x1="266" y1="205" x2="266" y2="247"></line>
+      <line class="draw" style="animation-delay:1.3s" x1="245" y1="226" x2="287" y2="226"></line>
+      <line class="draw" style="animation-delay:1.6s" x1="210" y1="70" x2="210" y2="30"></line>
+      <circle class="draw" style="animation-delay:1.6s" cx="210" cy="20" r="10"></circle>
+      <line class="blueprint-dim" x1="60" y1="295" x2="360" y2="295" stroke="var(--slate)" stroke-width=".6"></line>
+      <text class="blueprint-dim" x="195" y="308">RM · LSTAT · CRIM · DIS · NOX</text>
+    </svg>
+  </div>
+
+  <div style="max-width:640px;">
+    <div class="eyebrow">AI Property Appraisal</div>
+    <h1 class="display">Know your home's <em>true value</em> in under a minute</h1>
+    <p class="sub">
+      A machine learning model trained on real property data estimates an
+      accurate price based on room count, location, crime rates, and
+      neighborhood pollution levels.
+    </p>
+    <a href="#value" class="hero-cta">
+      Start your valuation
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</header>
+
+<section id="value">
+  <div class="section-head">
+    <div class="eyebrow">The Model</div>
+    <h2>Enter your property details</h2>
+    <p>Adjust the sliders to match your property. Fields you skip default automatically to the neighborhood median.</p>
+  </div>
+
+  <div class="panel-wrap">
+    <div class="form-side">
+      <form id="valuation-form">
+        {% for f in primary_fields %}
+        <div class="field">
+          <label for="{{ f.key }}">
+            <span>{{ f.label }}</span>
+            <span class="val" id="{{ f.key }}-val"></span>
+          </label>
+          <input type="range" id="{{ f.key }}" name="{{ f.key }}"
+                 min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}"
+                 value="{{ ((f.min|float) + (f.max|float)) / 2 }}">
+        </div>
+        {% endfor %}
+
+        <details class="advanced">
+          <summary>Advanced options (optional)</summary>
+          <div class="adv-grid">
+            {% for a in advanced_fields %}
+              {% if a.key == 'chas' %}
+              <div class="adv-item checkbox">
+                <input type="checkbox" id="{{ a.key }}" name="{{ a.key }}">
+                <label for="{{ a.key }}">{{ a.label }}</label>
+              </div>
+              {% else %}
+              <div class="adv-item">
+                <label for="{{ a.key }}">{{ a.label }}</label>
+                <input type="number" step="any" id="{{ a.key }}" name="{{ a.key }}" value="{{ '%.2f'|format(a.default) }}">
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </details>
+
+        <button type="submit" class="submit-btn">Calculate estimated value</button>
+      </form>
+    </div>
+
+    <div class="result-side">
+      <div class="result-idle" id="result-idle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M3 11.5L12 4l9 7.5"/><path d="M5 10v9h14v-9"/></svg>
+        <div>Your estimated value will appear here once calculated</div>
+      </div>
+      <div class="result-live" id="result-live">
+        <div class="result-label">Estimated Value</div>
+        <div class="result-price" id="result-price">0</div>
+        <div class="result-sub">Based on the historical Boston housing scale (in thousands $) — not an official appraisal</div>
+        <div class="result-divider"></div>
+        <div class="result-meta">Model accuracy <b>{{ r2 }}%</b> · Avg. deviation <b>${{ mae }}K</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="report">
+  <div class="section-head">
+    <div class="eyebrow">Appraisal Report</div>
+    <h2>Top factors driving the price</h2>
+    <p>Based on the {{ model_name }} model's analysis of 506 real properties.</p>
+  </div>
+
+  <div class="report-grid">
+    <div>
+      {% for key, val in feature_importance %}
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>{{ importance_labels.get(key, key) }}</span>
+          <span>{{ (val*100)|round(1) }}%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-w="{{ (val*100)|round(1) }}"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="metrics-card">
+      <div class="metric"><span class="m-label">Model accuracy (R²)</span><span class="m-val">{{ r2 }}%</span></div>
+      <div class="metric"><span class="m-label">Average error (MAE)</span><span class="m-val">${{ mae }}K</span></div>
+      <div class="metric"><span class="m-label">Properties in training set</span><span class="m-val">506</span></div>
+      <div class="metric"><span class="m-label">Model type</span><span class="m-val" style="font-size:.95rem">{{ model_name }}</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">Valuate</div>
+  <div class="fine">Powered by machine learning — historical Boston Housing data · estimates only, not financial advice</div>
+</footer>
+
+<script>
+const primaryDefaults = {{ primary_fields|map(attribute='key')|list|tojson }};
+
+function updateLabel(key){
+  const input = document.getElementById(key);
+  const out = document.getElementById(key + '-val');
+  if(!input || !out) return;
+  out.textContent = input.value;
+  input.addEventListener('input', () => out.textContent = input.value);
+}
+primaryDefaults.forEach(updateLabel);
+
+const bars = document.querySelectorAll('.bar-fill');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      e.target.style.width = e.target.dataset.w + '%';
+      io.unobserve(e.target);
+    }
+  });
+}, {threshold:.3});
+bars.forEach(b => io.observe(b));
+
+function countUp(el, target, duration=900){
+  const start = 0;
+  const startTime = performance.now();
+  function tick(now){
+    const p = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = Math.round(start + (target - start) * eased);
+    el.textContent = val.toLocaleString('en-US');
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById('valuation-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = {};
+  new FormData(form).forEach((v,k) => data[k] = v);
+  if(!('chas' in data)) data['chas'] = 0; else data['chas'] = 1;
+
+  const btn = form.querySelector('.submit-btn');
+  const original = btn.textContent;
+  btn.textContent = 'Calculating...';
+  btn.disabled = true;
+
+  try{
+    const res = await fetch('/predict', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+
+    document.getElementById('result-idle').style.display = 'none';
+    const live = document.getElementById('result-live');
+    live.classList.add('show');
+    countUp(document.getElementById('result-price'), Math.round(json.price_usd));
+  }catch(err){
+    alert('Something went wrong while calculating. Please try again.');
+  }finally{
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
